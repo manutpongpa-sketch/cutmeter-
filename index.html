@@ -8,6 +8,28 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+  /* ===== ไอคอนที่ Admin อัปโหลดในแอป (เมนู ไอคอนโปรแกรม) =====
+   * ใส่ File ID ที่แอปแสดง เช่น var ICON_FILE_ID = '1AbC...'; เว้นว่าง = ใช้ไอคอนหยดน้ำเดิมในโฟลเดอร์ icons/
+   * ตั้งครั้งเดียว: อัปโหลดไอคอนใหม่ภายหลังใช้ File ID เดิม (เมื่อเปิด Drive API ใน Apps Script) */
+  var ICON_FILE_ID = '';
+  (function () {
+    if (!/^[A-Za-z0-9_-]{10,}$/.test(ICON_FILE_ID)) return;
+    var u = function (w) { return 'https://drive.google.com/thumbnail?id=' + ICON_FILE_ID + '&sz=w' + w; };
+    var set = function (sel, href) { var l = document.querySelector(sel); if (l) l.setAttribute('href', href); };
+    set('link[rel="apple-touch-icon"]', u(180));
+    set('link[rel="icon"]', u(64));
+    var base = location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '');
+    var mf = { name: 'ระบบตัดมาตรวัดน้ำค้างชำระ', short_name: 'CutMeter', start_url: base + '?launch=1', scope: base, display: 'standalone',
+      background_color: '#F4F8FC', theme_color: '#0284C7', lang: 'th',
+      icons: [{ src: u(192), sizes: '192x192', type: 'image/png', purpose: 'any' }, { src: u(512), sizes: '512x512', type: 'image/png', purpose: 'any' }] };
+    set('link[rel="manifest"]', 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(mf)));
+    document.addEventListener('DOMContentLoaded', function () {
+      var img = document.querySelector('img.logo');
+      if (img) { img.onerror = function () { img.onerror = null; img.src = 'icons/icon-192.png'; }; img.src = u(192); }
+    });
+  })();
+</script>
 <meta name="theme-color" content="#0284C7">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="CutMeter">
@@ -42,7 +64,7 @@
 </div>
 <script>
   /* ===== ผู้ดูแลระบบ: วาง Web app URL ของ Apps Script (ลงท้าย /exec) ระหว่างเครื่องหมาย ' ' ===== */
-  var APP_URL = 'https://script.google.com/macros/s/AKfycbwCB9QnhIAGMjy-lpiBwTh6hUAkC7lYWMK8MVEYkbcPOLym4Te_8-ulKYWoTfXq5hUpgQ/exec';
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbyVpdapLDNqdkvlOgvuAJnOwMlsrgHk4-IpMipQD4ekORO1dAjNIO3hMZnC4WsaQMhIVg/exec';
   /* ================================================================================== */
 
   var ok = /^https:\/\/script\.google\.com\/.+\/exec(\?.*)?$/.test(APP_URL);
